@@ -5,7 +5,7 @@
  * pede ao Claude:
  *   - os gêneros literários (preferindo os que já existem no acervo);
  *   - a classe Dewey de 3 dígitos (validada contra a tabela dewey_category);
- *   - uma sinopse curta em PT-BR (apenas quando o livro não tem descrição).
+ *   - uma sinopse curta em inglês (apenas quando o livro não tem descrição).
  *
  * Só preenche o que está faltando: nunca sobrescreve categoria, gêneros ou descrição existentes.
  * Cada livro processado é registrado em `book_enrichment`, então o script pode ser
@@ -231,10 +231,10 @@ async function applyEnrichment(
       }
     }
 
-    if (needsSynopsis(book) && enrichment.synopsisPt) {
+    if (needsSynopsis(book) && enrichment.synopsisEn) {
       const result = await client.query(
         "UPDATE book SET description = $2 WHERE isbn = $1 AND coalesce(trim(description), '') = '';",
-        [book.isbn, enrichment.synopsisPt.trim()]
+        [book.isbn, enrichment.synopsisEn.trim()]
       );
       applied.synopsis = (result.rowCount ?? 0) > 0;
     }
@@ -262,15 +262,15 @@ async function applyEnrichment(
 const EnrichmentSchema = z.object({
   genres: z
     .array(z.string())
-    .describe(`De 1 a ${MAX_GENRES} gêneros literários, em inglês, preferindo os da lista de gêneros existentes`),
+    .describe(`1 to ${MAX_GENRES} literary genres, in English, preferring the ones in the existing genres list`),
   deweyCode: z
     .string()
     .nullable()
-    .describe("Código Dewey de 3 dígitos da lista fornecida, ou null se não for possível classificar com confiança"),
-  synopsisPt: z
+    .describe("3-digit Dewey code from the provided list, or null if the book cannot be classified with confidence"),
+  synopsisEn: z
     .string()
     .nullable()
-    .describe("Sinopse curta em português do Brasil, ou null se não foi pedida ou se você não conhece o livro"),
+    .describe("Short synopsis in English, or null if it was not requested or you do not know the book"),
 });
 
 type Enrichment = z.infer<typeof EnrichmentSchema>;
@@ -280,43 +280,43 @@ function buildSystemPrompt(dewey: Map<string, { id: string; name: string }>, gen
     .map(([code, { name }]) => `${code} ${name}`)
     .join("\n");
 
-  return `Você é um bibliotecário catalogador do BookHub, o sistema de uma biblioteca brasileira. \
-Você recebe os metadados de um livro (vindos do OpenLibrary, muitas vezes incompletos) e devolve dados de catalogação.
+  return `You are a cataloging librarian at BookHub, a library management system. \
+You receive a book's metadata (from OpenLibrary, often incomplete) and return cataloging data.
 
-Regras:
-- Gêneros: escolha de 1 a ${MAX_GENRES} gêneros que descrevam o livro. Prefira sempre nomes da lista de gêneros existentes, \
-escritos exatamente como nela, para manter o acervo consistente. Só crie um gênero novo se nenhum da lista servir; \
-nesse caso use inglês, sem acentos nem pontuação, no mesmo estilo da lista.
-- Classe Dewey: devolva exatamente um dos códigos de 3 dígitos da tabela abaixo. Se os metadados não permitirem \
-uma classificação razoável, devolva null.
-- Sinopse: escreva somente quando o pedido disser que o livro não tem descrição. Use português do Brasil, \
-de 2 a 4 frases, em tom neutro de catálogo, sem spoilers do final. Escreva apenas sobre o que você realmente sabe \
-deste livro (pelos metadados ou por conhecê-lo); se não conhecer a obra o suficiente, devolva null em vez de inventar. \
-Quando a sinopse não for pedida, devolva null.
+Rules:
+- Genres: choose 1 to ${MAX_GENRES} genres that describe the book. Always prefer names from the existing genres list, \
+written exactly as they appear there, to keep the collection consistent. Only create a new genre if none in the list fits; \
+in that case use English, without accents or punctuation, in the same style as the list.
+- Dewey class: return exactly one of the 3-digit codes from the table below. If the metadata does not allow \
+a reasonable classification, return null.
+- Synopsis: write one only when the request says the book has no description. Write it in English, \
+2 to 4 sentences, in a neutral catalog tone, without spoiling the ending. Write only about what you actually know \
+about this book (from the metadata or from knowing it); if you do not know the work well enough, return null instead of making things up. \
+When a synopsis is not requested, return null.
 
-<generos_existentes>
+<existing_genres>
 ${genres.join("\n")}
-</generos_existentes>
+</existing_genres>
 
-<tabela_dewey>
+<dewey_table>
 ${deweyList}
-</tabela_dewey>`;
+</dewey_table>`;
 }
 
 function buildUserPrompt(book: IncompleteBook): string {
   const lines = [
-    `Título: ${book.title}`,
-    book.subtitle ? `Subtítulo: ${book.subtitle}` : null,
-    book.authors.length ? `Autores: ${book.authors.join(", ")}` : null,
-    book.publisher ? `Editora: ${book.publisher}` : null,
-    book.language ? `Idioma: ${book.language}` : null,
+    `Title: ${book.title}`,
+    book.subtitle ? `Subtitle: ${book.subtitle}` : null,
+    book.authors.length ? `Authors: ${book.authors.join(", ")}` : null,
+    book.publisher ? `Publisher: ${book.publisher}` : null,
+    book.language ? `Language: ${book.language}` : null,
     `ISBN: ${book.isbn}`,
     needsSynopsis(book)
-      ? "Descrição: (o livro não tem descrição; escreva a sinopse se conhecer a obra)"
-      : `Descrição: ${book.description}`,
+      ? "Description: (the book has no description; write the synopsis if you know the work)"
+      : `Description: ${book.description}`,
   ];
 
-  return `<livro>\n${lines.filter(Boolean).join("\n")}\n</livro>`;
+  return `<book>\n${lines.filter(Boolean).join("\n")}\n</book>`;
 }
 
 class EnrichmentError extends Error {}

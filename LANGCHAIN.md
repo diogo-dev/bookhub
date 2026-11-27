@@ -57,7 +57,7 @@ A chave da API fica no `.env` (ex.: `ANTHROPIC_API_KEY`) e deve ser lida em `src
 **Proposta:** um script em `server/src/scripts/` que, para cada livro incompleto, pede ao modelo:
 - os gêneros literários;
 - a classe Dewey (a tabela já existe em `server/src/migrations/1760964335612_add-dewey-categories.ts`);
-- uma sinopse curta em PT-BR.
+- uma sinopse curta em inglês.
 
 Isso usa structured output com `zod`, que o projeto já tem:
 
@@ -70,7 +70,7 @@ const model = new ChatAnthropic({ model: "claude-opus-5-5" });
 const Enrichment = z.object({
   genres: z.array(z.string()).describe("Gêneros literários"),
   deweyCode: z.string().describe("Código Dewey de 3 dígitos"),
-  synopsisPt: z.string().describe("Sinopse curta em português"),
+  synopsisEn: z.string().describe("Short synopsis in English"),
 });
 
 const enricher = model.withStructuredOutput(Enrichment);
@@ -81,7 +81,7 @@ const result = await enricher.invoke(
   `Autores: ${authors}\n` +
   `Descrição: ${book.description}`
 );
-// result.genres, result.deweyCode, result.synopsisPt já validados pelo zod
+// result.genres, result.deweyCode, result.synopsisEn já validados pelo zod
 ```
 
 **Cuidados:**
