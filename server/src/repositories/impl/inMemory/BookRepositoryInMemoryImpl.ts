@@ -15,6 +15,10 @@ export class BookRepositoryInMemoryImpl implements BookRepository {
     return this.books.get(isbn) || null;
   }
 
+  public async findByIsbns(isbns: string[]): Promise<Book[]> {
+    return isbns.flatMap((isbn) => this.books.get(isbn) ?? []);
+  }
+
   public async findByText(query: string, limit: number = 10): Promise<Book[]> {
     return Array.from(this.books.values())
       .filter((book) => book.title.includes(query))

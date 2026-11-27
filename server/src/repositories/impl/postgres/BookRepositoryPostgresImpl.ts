@@ -244,6 +244,19 @@ export class BookRepositoryPostgresImpl implements BookRepository {
       ${orderClause}`;
   }
 
+  public async findByIsbns(isbns: string[]): Promise<Book[]> {
+    if (isbns.length === 0) return [];
+
+    const sql = this.buildBookQuery(
+      `WHERE b.isbn = ANY($1::varchar[])`,
+      `ORDER BY array_position($1::varchar[], b.isbn)`,
+      [isbns]
+    );
+    const result = await this.client.query(sql, [isbns]);
+
+    return result.rows.map((row) => this.deserialize(row));
+  }
+
   public async findByText(query: string, limit = 10): Promise<Book[]> {
     try {
       try {
@@ -594,11 +607,12 @@ export class BookRepositoryPostgresImpl implements BookRepository {
       book.authors.push(author);
     }
 
-    if (record.publisher) {
+    // Sem editora, o json_build_object devolve um objeto com todos os campos nulos
+    if (record.publisher?.display_name) {
       book.publisher = new Publisher(Number(record.publisher.created_at));
       book.publisher.displayName = record.publisher.display_name;
     } else {
-      record.publisher = null;
+      book.publisher = null;
     }
 
     book.edition = record.edition;

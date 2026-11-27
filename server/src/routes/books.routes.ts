@@ -12,6 +12,7 @@ router.get("/stats", bookController.stats);
 router.get("/all", ...staffOnly, bookController.list);
 router.get("/search", bookController.search);
 router.get("/search/admin", ...staffOnly, bookController.adminSearch);
+router.get("/search/semantic", bookController.semanticSearch);
 router.get("/genre/:genre", bookController.listByGenre);
 
 router.post("/", bookController.create);

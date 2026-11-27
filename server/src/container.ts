@@ -1,4 +1,6 @@
 import { client } from "@/infra/pg/connection";
+import { env } from "@/config/env";
+import { createBatchEmbeddings, createQueryEmbeddings } from "@/infra/llm/embeddings";
 
 import { UsersRepositoryPosgresImpl } from "@/repositories/impl/postgres/UsersRepositoryPosgresImpl";
 import { RoleRepositoryPostgresImpl } from "@/repositories/impl/postgres/RoleRepositoryPostgresImpl";
@@ -13,6 +15,7 @@ import { AuthorRepositoryPostgresImpl } from "@/repositories/impl/postgres/Autho
 import { PublisherRepositoryPostgresImpl } from "@/repositories/impl/postgres/PublisherRepositoryPostgresImpl";
 import { CategoryRepositoryPostgresImpl } from "@/repositories/impl/postgres/CategoryRepositoryPostgresImpl";
 import { AccountRepositoryPostgresImpl } from "@/repositories/impl/postgres/AccountRepositoryPostgresImpl";
+import { BookEmbeddingRepositoryPostgresImpl } from "@/repositories/impl/postgres/BookEmbeddingRepositoryPostgresImpl";
 
 import { AuthService } from "@/auth/auth.service";
 import { ProfileService } from "@/services/ProfileService";
@@ -28,6 +31,7 @@ import { AccountService } from "@/services/AccountService";
 import { ReservationService } from "@/services/ReservationService";
 import { UserService } from "@/services/UserService";
 import { BookService } from "@/services/BookService";
+import { SemanticSearchService } from "@/services/SemanticSearchService";
 
 import { AuthController } from "@/controllers/authController";
 import { MeController } from "@/controllers/meController";
@@ -57,6 +61,7 @@ export const authorRepository = new AuthorRepositoryPostgresImpl(client);
 export const publisherRepository = new PublisherRepositoryPostgresImpl(client);
 export const categoryRepository = new CategoryRepositoryPostgresImpl(client);
 export const accountRepository = new AccountRepositoryPostgresImpl(client);
+export const bookEmbeddingRepository = new BookEmbeddingRepositoryPostgresImpl(client);
 
 // Services
 export const authService = new AuthService(usersRepository, roleRepository);
@@ -80,6 +85,13 @@ export const bookService = new BookService(
   publisherRepository,
   languageRepository,
 );
+export const semanticSearchService = new SemanticSearchService(
+  bookRepository,
+  bookEmbeddingRepository,
+  createQueryEmbeddings(),
+  createBatchEmbeddings(),
+  env.EMBEDDING_MODEL,
+);
 
 // Controllers
 export const authController = new AuthController(authService);
@@ -94,4 +106,4 @@ export const accountController = new AccountController(accountService);
 export const reservationController = new ReservationController(reservationService, profileService);
 export const loanController = new LoanController(loanService, profileService);
 export const userController = new UserController(userService, loanService, reservationService);
-export const bookController = new BookController(bookService);
+export const bookController = new BookController(bookService, semanticSearchService);

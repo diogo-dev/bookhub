@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { BookService } from "@/services/BookService";
+import { SemanticSearchService } from "@/services/SemanticSearchService";
 import {
   toBookDetailsResponse,
   toBookItemResponse,
@@ -18,11 +19,15 @@ import {
   listBooksByGenreQuerySchema,
   listBooksQuerySchema,
   searchBooksQuerySchema,
+  semanticSearchQuerySchema,
   updateBookSchema,
 } from "@/schemas/bookSchemas";
 
 export class BookController {
-  constructor(private bookService: BookService) {}
+  constructor(
+    private bookService: BookService,
+    private semanticSearchService: SemanticSearchService,
+  ) {}
 
   catalog = async (_req: Request, res: Response) => {
     const catalog = await this.bookService.getCatalog();
@@ -54,6 +59,15 @@ export class BookController {
     const { q, limit } = adminSearchBooksQuerySchema.parse(req.query);
     const books = await this.bookService.search(q, limit);
 
+    res.status(200).json(books.map(toBookSearchResponse));
+  };
+
+  semanticSearch = async (req: Request, res: Response) => {
+    const { q, limit } = semanticSearchQuerySchema.parse(req.query);
+    const { books, mode } = await this.semanticSearchService.search(q, limit);
+
+    // "lexical" indica que o Ollama não respondeu e só a busca textual foi usada
+    res.set({ "X-Search-Mode": mode, "Access-Control-Expose-Headers": "X-Search-Mode" });
     res.status(200).json(books.map(toBookSearchResponse));
   };
 

@@ -10,6 +10,7 @@ import "./scripts/refresh_catalog";
 import { env } from './config/env';
 import { HttpError } from './errors/HttpError';
 import routes from './routes';
+import { semanticSearchService } from './container';
 
 const app = express();
 app.use(express.json());
@@ -62,3 +63,6 @@ if (env.NODE_ENV == "production") {
     .createServer(options, app)
     .listen(PORT, () => console.log(`server is running on port ${PORT}`));
 } else app.listen(PORT, () => console.log(`server is running on port ${PORT}`));
+
+// Sem await: o servidor não depende do Ollama para subir
+void semanticSearchService.warmUp();

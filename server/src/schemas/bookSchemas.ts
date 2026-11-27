@@ -34,6 +34,11 @@ export const adminSearchBooksQuerySchema = searchBooksQuerySchema.extend({
   limit: z.coerce.number().min(1).max(200).optional().default(100),
 });
 
+export const semanticSearchQuerySchema = z.object({
+  q: z.string().trim().min(1, "Query de busca é obrigatória").max(500),
+  limit: z.coerce.number().int().min(1).max(50).optional().default(20),
+});
+
 export const listBooksByGenreQuerySchema = z.object({
   limit: z.coerce.number().min(1).max(200).optional().default(50),
   offset: z.coerce.number().min(0).optional().default(0),
