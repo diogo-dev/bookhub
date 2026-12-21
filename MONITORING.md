@@ -1,7 +1,7 @@
 # BookHub monitoring: design and plan
 
-> **Status (2026-12-17):** design discussed, nothing implemented yet.
-> **To resume:** confirm this design, then start [step 1](#order-of-work).
+> **Status (2026-12-21):** step 1 in progress on branch `feat/containerize`.
+> **To resume:** follow the [implementation plan](#implementation-plan); each item is one small commit.
 > The [open items](#open-items) do not block local work.
 
 ## Goal
@@ -115,6 +115,58 @@ Also add a free external uptime check, because these alerts stop working if the 
 5. **Move the VPS from PM2 to Docker**, after a database backup. Keep PM2 available for rollback until the containers prove stable.
 
 Step 3 must come before step 4: without it, the "stop Postgres" test can crash the API or leave it failing after Postgres recovers.
+
+## Implementation plan
+
+One item per commit. Commits stay local until you decide to push.
+
+### Step 1: containerize the API and client
+
+- [x] Remove the runtime `tsconfig-paths` import, which the production image could not load
+- [x] Add `SERVE_HTTPS`, so the API can serve plain HTTP behind Caddy. Unset, it keeps today's behavior: HTTPS when `NODE_ENV=production`
+- [x] API `Dockerfile`, with two targets:
+  - `runtime`: production dependencies only, HTTP on port 4000, with a healthcheck
+  - `migrate`: runs migrations with ts-node, because Umzug records the `.ts` filenames and running the compiled `.js` would rerun them all
+- [ ] Client: send server-side fetches to an internal API URL. `page.tsx` and `books/[isbn]/page.tsx` call the API from the Next.js server, where the public URL doesn't resolve inside Docker
+- [ ] Client: render the home page at request time, so `next build` doesn't need the API running
+- [ ] Client `Dockerfile`, using Next.js standalone output, with the public URLs passed at build time
+- [ ] Move the compose file to the repo root, with a fixed project name, and update the references in `BUSCA_SEMANTICA.md`
+- [ ] Add the API, client and a `migrate` service (run on demand) to the compose file
+- [ ] Add Caddy: `DOMAIN` for the client, `api.DOMAIN` for the API, with configurable ports because port 80 is already taken on the dev machine
+- [ ] Document how to run everything with Docker, then test the whole flow locally
+
+### Step 2: API metrics and logs
+
+- [ ] `prom-client` with default Node.js metrics, on a separate internal `/metrics` port
+- [ ] HTTP middleware: request count, latency and in-flight requests, labeled by route pattern
+- [ ] Hidden failure counters: search fallback and caught database errors
+- [ ] Embedding latency metric
+- [ ] Business counters: loans, returns and reservations
+- [ ] `pino` logger with request IDs, replacing `console.*` in the server code
+- [ ] Log redaction: tokens, passwords, emails and CPFs
+- [ ] `monitoring` compose stack: Prometheus and Grafana, with the datasource provisioned
+- [ ] Add Loki and Alloy to collect container logs
+- [ ] First Grafana dashboard: errors, latency, throughput and logs
+
+### Step 3: database connection
+
+- [ ] Replace the shared `pg` `Client` with a `Pool`, and give each transaction its own connection. May take several commits
+- [ ] Connection pool metrics
+
+### Step 4: infrastructure and alerts
+
+- [ ] Host, container and Postgres exporters
+- [ ] Retention limits and Docker log rotation
+- [ ] The five alert rules, sent to Telegram
+- [ ] Failure tests from the [definition of done](#definition-of-done) and a runbook
+
+### Step 5: deploy (needs the [open items](#open-items))
+
+- [ ] GitHub Actions: build images and push them to GitHub's registry, tagged by commit
+- [ ] Bake the monitoring config into images, for Portainer's free edition
+- [ ] Portainer setup and the production compose files
+- [ ] VPS migration runbook, including a database backup
+- [ ] Remove `webhook.js` and the PM2 script once the containers prove stable
 
 ## Definition of done
 
