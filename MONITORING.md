@@ -133,7 +133,8 @@ One item per commit. Commits stay local until you decide to push.
 - [x] Move the compose file to the repo root, with a fixed project name (`bookhub`, which reuses the existing `bookhub_bookhub_data` volume), and update the references in `BUSCA_SEMANTICA.md`. Compose variables now come from a root `.env` (see `.env.example`)
 - [x] Add the API, client and a `migrate` service to the compose file. Run migrations with `docker compose --profile tools run --rm migrate`; `JWT_SECRET` comes from the root `.env`
 - [x] Add Caddy, with the Caddyfile baked into a small image. `SITE_ADDRESS` and `API_SITE_ADDRESS` take full addresses: `http://localhost` locally, a bare domain in production for automatic HTTPS. Ports are configurable (`HTTP_PORT`, `HTTPS_PORT`), and `PUBLIC_API_URL` must include the port when it isn't 80
-- [ ] Document how to run everything with Docker, then test the whole flow locally
+- [x] Document how to run everything with Docker (README, "Running with Docker")
+- [ ] Test the whole flow locally, including search with Ollama
 
 ### Step 2: API metrics and logs
 
@@ -164,7 +165,7 @@ One item per commit. Commits stay local until you decide to push.
 
 - [ ] GitHub Actions: build images and push them to GitHub's registry, tagged by commit
 - [ ] Bake the monitoring config into images, for Portainer's free edition
-- [ ] Portainer setup and the production compose files
+- [ ] Portainer setup and the production compose files. Don't publish the Postgres (5433) and Ollama ports there: today Postgres listens on all interfaces
 - [ ] VPS migration runbook, including a database backup
 - [ ] Remove `webhook.js` and the PM2 script once the containers prove stable
 
