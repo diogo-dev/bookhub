@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+*.pem
+src/infra/openLibrary/data
+docker-compose.yaml
+Dockerfile
+.dockerignore
