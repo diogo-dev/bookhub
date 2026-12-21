@@ -145,6 +145,22 @@ Install the following techs
     3. And to populate database, run `npm run populate`
 4. Execute client and server on development `npm run dev`
 
+## Running with Docker
+
+Runs the client, API, Postgres, Ollama and Caddy. Requires Docker with Compose v2.
+
+1. Copy `.env.example` to `.env` at the repo root and set `JWT_SECRET` to at least 32 characters (`openssl rand -hex 32`)
+    1. If port 80 is taken, set `HTTP_PORT=8080` and `PUBLIC_API_URL=http://api.localhost:8080`
+2. Start everything with `docker compose up -d --build`
+    1. The first run downloads the embedding model (`docker compose logs -f ollama-pull`)
+3. Run migrations with `docker compose --profile tools run --rm migrate`
+4. To populate the database, run `npm run populate` in `server/`, with `DATABASE_URL` pointing to `localhost:5433`. The dataset is not part of the images
+5. Open `http://localhost` (or `http://localhost:8080`). The API answers at `http://api.localhost`
+
+`PUBLIC_API_URL` is embedded in the browser bundle, so changing it requires `docker compose build client`.
+
+In production, set `SITE_ADDRESS` and `API_SITE_ADDRESS` to bare domains (for example `bookhub.com.br` and `api.bookhub.com.br`) and `PUBLIC_API_URL` to `https://api.bookhub.com.br`. Caddy then issues certificates and redirects HTTP to HTTPS, as long as both domains point to the server and ports 80 and 443 are open.
+
 ## Project structure
 
 The `server/` folder contains the following content:
