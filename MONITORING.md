@@ -132,7 +132,7 @@ One item per commit. Commits stay local until you decide to push.
 - [x] Client `Dockerfile`, using Next.js standalone output; `NEXT_PUBLIC_API_URL` is required at build time, and the healthcheck uses `/login` so it doesn't depend on the API
 - [x] Move the compose file to the repo root, with a fixed project name (`bookhub`, which reuses the existing `bookhub_bookhub_data` volume), and update the references in `BUSCA_SEMANTICA.md`. Compose variables now come from a root `.env` (see `.env.example`)
 - [x] Add the API, client and a `migrate` service to the compose file. Run migrations with `docker compose --profile tools run --rm migrate`; `JWT_SECRET` comes from the root `.env`
-- [ ] Add Caddy: `DOMAIN` for the client, `api.DOMAIN` for the API, with configurable ports because port 80 is already taken on the dev machine
+- [x] Add Caddy, with the Caddyfile baked into a small image. `SITE_ADDRESS` and `API_SITE_ADDRESS` take full addresses: `http://localhost` locally, a bare domain in production for automatic HTTPS. Ports are configurable (`HTTP_PORT`, `HTTPS_PORT`), and `PUBLIC_API_URL` must include the port when it isn't 80
 - [ ] Document how to run everything with Docker, then test the whole flow locally
 
 ### Step 2: API metrics and logs

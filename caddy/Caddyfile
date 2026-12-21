@@ -1,0 +1,9 @@
+{$SITE_ADDRESS:http://localhost} {
+	encode zstd gzip
+	reverse_proxy client:3000
+}
+
+{$API_SITE_ADDRESS:http://api.localhost} {
+	encode zstd gzip
+	reverse_proxy api:4000
+}
