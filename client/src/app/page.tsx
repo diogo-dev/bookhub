@@ -6,6 +6,8 @@ import styles from "./page.module.css";
 import { BookCover } from "./_components/BookCover";
 import { SearchBar } from "./_components/SearchBar";
 
+export const dynamic = "force-dynamic";
+
 interface Book {
   ISBN: string;
   title: string;
