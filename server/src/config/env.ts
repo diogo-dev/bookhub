@@ -3,6 +3,8 @@ import { z } from "zod";
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().default(3000),
+  // Sem valor, segue NODE_ENV (HTTPS em produção). Atrás do Caddy, use "false".
+  SERVE_HTTPS: z.stringbool().optional(),
   HTTPS_KEY_PATH: z.string().optional(),
   HTTPS_CERT_PATH: z.string().optional(),
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters for security"),

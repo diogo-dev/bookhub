@@ -52,7 +52,9 @@ app.use("/", (error: Error, request: Request, response: Response, next: Function
 
 const PORT = env.PORT || 4000;
 
-if (env.NODE_ENV == "production") {
+const serveHttps = env.SERVE_HTTPS ?? env.NODE_ENV == "production";
+
+if (serveHttps) {
   const options = {
     key: fs.readFileSync(env.HTTPS_KEY_PATH || "key.pem"),
     cert: fs.readFileSync(env.HTTPS_CERT_PATH || "cert.pem")
