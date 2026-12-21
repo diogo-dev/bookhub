@@ -1,6 +1,50 @@
 name: bookhub
 
+x-database-url: &database-url postgresql://${POSTGRES_USER:-bookhub_user}:${POSTGRES_PASSWORD:-bookhub_passwd}@db:5432/${POSTGRES_DB:-bookhub_db}?sslmode=disable
+
 services:
+  api:
+    build:
+      context: ./server
+      target: runtime
+    image: bookhub-api:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database-url
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      OLLAMA_BASE_URL: http://ollama:11434
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  migrate:
+    build:
+      context: ./server
+      target: migrate
+    image: bookhub-migrate:${IMAGE_TAG:-local}
+    profiles: [tools]
+    restart: "no"
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+
+  client:
+    build:
+      context: ./client
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-https://api.localhost}
+        NEXT_PUBLIC_IMAGE_CDN: ${PUBLIC_IMAGE_CDN:-https://covers.openlibrary.org/b}
+    image: bookhub-client:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000
+    depends_on:
+      - api
+
   db:
     image: pgvector/pgvector:pg17
     shm_size: 1g
