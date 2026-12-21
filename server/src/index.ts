@@ -1,4 +1,3 @@
-import 'tsconfig-paths/register';
 import "dotenv/config";
 import fs from "fs";
 import z from "zod";
