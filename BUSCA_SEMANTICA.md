@@ -28,7 +28,7 @@ Caminhos relativos a `server/`.
 
 | Parte | Arquivos |
 |---|---|
-| Docker (serviços `ollama` e `ollama-pull`, imagem do banco) | `docker-compose.yaml` |
+| Docker (serviços `ollama` e `ollama-pull`, imagem do banco) | `../docker-compose.yaml` (na raiz do repositório) |
 | Variáveis de ambiente | `src/config/env.ts`, `.env.example` |
 | Migration (tabela e índice HNSW) | `src/migrations/1795000000000_create-book-embedding.ts` |
 | Cliente de embeddings e texto do livro | `src/infra/llm/` |
