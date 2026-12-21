@@ -127,7 +127,7 @@ One item per commit. Commits stay local until you decide to push.
 - [x] API `Dockerfile`, with two targets:
   - `runtime`: production dependencies only, HTTP on port 4000, with a healthcheck
   - `migrate`: runs migrations with ts-node, because Umzug records the `.ts` filenames and running the compiled `.js` would rerun them all
-- [ ] Client: send server-side fetches to an internal API URL. `page.tsx` and `books/[isbn]/page.tsx` call the API from the Next.js server, where the public URL doesn't resolve inside Docker
+- [x] Client: send server-side fetches to an internal API URL (`API_INTERNAL_URL`, read at runtime; falls back to `NEXT_PUBLIC_API_URL`). `page.tsx` and `books/[isbn]/page.tsx` call the API from the Next.js server, where the public URL doesn't resolve inside Docker
 - [ ] Client: render the home page at request time, so `next build` doesn't need the API running
 - [ ] Client `Dockerfile`, using Next.js standalone output, with the public URLs passed at build time
 - [ ] Move the compose file to the repo root, with a fixed project name, and update the references in `BUSCA_SEMANTICA.md`

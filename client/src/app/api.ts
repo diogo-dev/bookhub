@@ -54,5 +54,10 @@ export function del(route: string, token?: string | null) {
 }
 
 function urlOf(route: string) {
-  return new URL(route, process.env.NEXT_PUBLIC_API_URL!).href;
+  return new URL(route, apiBaseUrl()).href;
+}
+
+function apiBaseUrl() {
+  const isServer = typeof window === "undefined";
+  return (isServer && process.env.API_INTERNAL_URL) || process.env.NEXT_PUBLIC_API_URL!;
 }
