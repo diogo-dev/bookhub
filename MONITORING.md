@@ -21,7 +21,7 @@ Facts found while reading the repo:
 - **One shared `pg` `Client`** for the whole API (`server/src/infra/pg/connection.ts`):
   - Concurrent requests queue behind each other, and their transactions can interleave.
   - There is no `error` handler, so a dropped connection can crash the process.
-  - It connects once at startup and never retries. If the API starts while Postgres is down, it keeps failing even after Postgres recovers.
+  - It connects once at startup and never retries. If that first connection fails, every route that queries the database hangs with no response and no error, even after Postgres recovers. Verified on 2026-12-21: the home page never loads in that state.
 - **HTTPS is handled by the API itself** in production, which requires certificate files.
 - **`NEXT_PUBLIC_API_URL` is fixed at build time** in the client, which affects how its image is built.
 - **Deployment:** believed to be a VPS running PM2 (not verified). `server/vercel.json` is treated as legacy.
@@ -150,7 +150,7 @@ One item per commit. Commits stay local until you decide to push.
 
 ### Step 3: database connection
 
-- [ ] Replace the shared `pg` `Client` with a `Pool`, and give each transaction its own connection. May take several commits
+- [ ] Replace the shared `pg` `Client` with a `Pool`, and give each transaction its own connection. May take several commits. Done means: with Postgres down, routes fail fast with 5xx, and recover by themselves when it returns
 - [ ] Connection pool metrics
 
 ### Step 4: infrastructure and alerts
