@@ -1,6 +1,6 @@
 # BookHub monitoring: design and plan
 
-> **Status (2026-12-21):** step 1 done on branch `feat/containerize` (not pushed). Next: step 2.
+> **Status (2026-12-22):** step 1 done on branch `feat/containerize`. Step 2 in progress on `feat/api-metrics`: metrics done, next is the `pino` logger.
 > **To resume:** follow the [implementation plan](#implementation-plan); each item is one small commit.
 > The [open items](#open-items) do not block local work.
 
@@ -51,7 +51,7 @@ Portainer does not need to join `bookhub_net`: it manages containers through the
 | Deployment target | Single VPS; build and test locally first | Prometheus scrapes counters from a long-lived process, which does not suit Vercel |
 | Containers | Containerize the API and client, replacing PM2 | One place to manage everything, and simpler log collection |
 | HTTPS | Caddy as reverse proxy; the API uses plain HTTP inside Docker | Automatic certificate renewal; only Caddy needs public ports |
-| Metrics library | `prom-client`, not OpenTelemetry | With one API service, tracing would not add much yet |
+| Metrics library | `@prometheus-io/client`, not OpenTelemetry | With one API service, tracing would not add much yet. It is the new official name of `prom-client`, which is deprecated |
 | Logs | `pino` JSON logs → Grafana Alloy → Loki | Prometheus stores only numeric metrics |
 | Portainer | Free edition, in its own stack; Git is the source of truth | Avoids drift from edits made in the UI |
 | Monitoring config | Versioned in Git and baked into small custom images | Relative path mounts from Git stacks require [Portainer Business Edition](https://docs.portainer.io/advanced/relative-paths) |
@@ -138,11 +138,11 @@ One item per commit. Commits stay local until you decide to push.
 
 ### Step 2: API metrics and logs
 
-- [ ] `prom-client` with default Node.js metrics, on a separate internal `/metrics` port
-- [ ] HTTP middleware: request count, latency and in-flight requests, labeled by route pattern
-- [ ] Hidden failure counters: search fallback and caught database errors
-- [ ] Embedding latency metric
-- [ ] Business counters: loans, returns and reservations
+- [x] `@prometheus-io/client` with default Node.js metrics, on a separate internal `/metrics` port. Set by `METRICS_PORT` (9464 in the image); unset, the port stays closed
+- [x] HTTP middleware: request count, latency and in-flight requests, labeled by route pattern. Status 499 means the client gave up before the response, which is how a hanging route shows up. Requests rejected before reaching a route appear as `/loans/*` or `unmatched`
+- [x] Hidden failure counters: search fallback and caught database errors
+- [x] Embedding latency metric
+- [x] Business counters: loans, returns and reservations
 - [ ] `pino` logger with request IDs, replacing `console.*` in the server code
 - [ ] Log redaction: tokens, passwords, emails and CPFs
 - [ ] `monitoring` compose stack: Prometheus and Grafana, with the datasource provisioned
