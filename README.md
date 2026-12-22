@@ -167,9 +167,9 @@ Prometheus, Grafana, Loki and Alloy run as a separate stack. Start the app first
 
 1. Copy `monitoring/.env.example` to `monitoring/.env` and set `GRAFANA_ADMIN_PASSWORD`
 2. Run `docker compose -f monitoring/docker-compose.yaml up -d`
-3. Open `http://localhost:3001` (user `admin`) and go to Dashboards → BookHub → BookHub API
+3. Open `http://localhost:3001` (user `admin`). The Prometheus and Loki datasources are already configured; dashboards are created by hand
 
-To follow a single request, paste its `X-Request-Id` response header into the "search logs" field.
+To follow a single request, search for its `X-Request-Id` response header in Explore, with the Loki datasource: `{service="api"} |= "<id>"`.
 
 ## Project structure
 

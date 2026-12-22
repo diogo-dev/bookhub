@@ -1,6 +1,6 @@
 # BookHub monitoring: design and plan
 
-> **Status (2026-12-22):** step 1 done on branch `feat/containerize`. Step 2 done on `feat/api-metrics`. Next: step 3.
+> **Status (2026-12-22):** step 1 done on branch `feat/containerize`. Step 2 done on `feat/api-metrics`, except the dashboard, which will be created by hand in Grafana. Next: the dashboard, then step 3.
 > **To resume:** follow the [implementation plan](#implementation-plan); each item is one small commit.
 > The [open items](#open-items) do not block local work.
 
@@ -147,7 +147,7 @@ One item per commit. Commits stay local until you decide to push.
 - [x] Log redaction: tokens, passwords, emails and CPFs. Alloy masks emails and CPFs again for the other containers and drops Postgres `DETAIL` lines, which print whole rows. The raw `docker logs` of Postgres still has them
 - [x] `monitoring` compose stack: Prometheus and Grafana, with the datasource provisioned. Ports are bound to localhost only
 - [x] Add Loki and Alloy to collect container logs. Loki keeps logs forever until step 4 sets the retention
-- [x] First Grafana dashboard: errors, latency, throughput and logs. Use `http_responses_total` for error rates and alerts: it starts at zero, so the first burst of errors is counted
+- [ ] First Grafana dashboard: errors, latency, throughput and logs. Created by hand in Grafana first. Use `http_responses_total` for error rates and alerts: it starts at zero, so the first burst of errors is counted
 
 ### Step 3: database connection
 
