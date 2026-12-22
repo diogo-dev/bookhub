@@ -14,6 +14,6 @@ export const caughtDatabaseErrors = new Counter({
 
 for (const reason of ["error", "cooldown"]) searchFallbacks.inc({ reason }, 0);
 
-for (const operation of ["full_text_search", "fuzzy_search", "find_by_text"]) {
+for (const operation of ["full_text_search", "fuzzy_search", "find_by_text", "refresh_catalog"]) {
   caughtDatabaseErrors.inc({ operation }, 0);
 }
