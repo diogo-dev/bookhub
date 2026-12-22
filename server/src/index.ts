@@ -9,12 +9,14 @@ import "./scripts/refresh_catalog";
 import { env } from './config/env';
 import { HttpError } from './errors/HttpError';
 import routes from './routes';
+import { httpMetrics } from './infra/metrics/http';
 import { startMetricsServer } from './infra/metrics/server';
 import { semanticSearchService } from './container';
 
 const app = express();
-app.use(express.json());
 app.use(cors());
+app.use(httpMetrics);
+app.use(express.json());
 
 app.use(routes);
 

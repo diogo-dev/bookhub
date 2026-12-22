@@ -13,6 +13,7 @@ import languageRoutes from "./languages.routes";
 import categoryRoutes from "./categories.routes";
 import roleRoutes from "./roles.routes";
 import permissionRoutes from "./permissions.routes";
+import { rememberRoutePrefix } from "@/infra/metrics/http";
 
 const routes = Router();
 
@@ -20,18 +21,18 @@ routes.get("/", (req, res) => {
     res.json({ message: "root endpoint"});
 });
 
-routes.use("/auth", authRoutes);
-routes.use("/accounts", accountRoutes);
-routes.use("/me", meRoutes);
-routes.use("/users", userRoutes);
-routes.use("/loans", loanRoutes);
-routes.use("/reservations", reservationRoutes);
-routes.use("/books", bookRoutes);
-routes.use("/authors", authorRoutes);
-routes.use("/publishers", publisherRoutes);
-routes.use("/languages", languageRoutes);
-routes.use("/categories", categoryRoutes);
-routes.use("/roles", roleRoutes);
-routes.use("/permissions", permissionRoutes);
+routes.use("/auth", rememberRoutePrefix, authRoutes);
+routes.use("/accounts", rememberRoutePrefix, accountRoutes);
+routes.use("/me", rememberRoutePrefix, meRoutes);
+routes.use("/users", rememberRoutePrefix, userRoutes);
+routes.use("/loans", rememberRoutePrefix, loanRoutes);
+routes.use("/reservations", rememberRoutePrefix, reservationRoutes);
+routes.use("/books", rememberRoutePrefix, bookRoutes);
+routes.use("/authors", rememberRoutePrefix, authorRoutes);
+routes.use("/publishers", rememberRoutePrefix, publisherRoutes);
+routes.use("/languages", rememberRoutePrefix, languageRoutes);
+routes.use("/categories", rememberRoutePrefix, categoryRoutes);
+routes.use("/roles", rememberRoutePrefix, roleRoutes);
+routes.use("/permissions", rememberRoutePrefix, permissionRoutes);
 
 export default routes;
