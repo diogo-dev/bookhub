@@ -53,7 +53,7 @@ app.use("/", (error: Error, request: Request, response: Response, next: Function
   }
 
   if (code >= 500) logger.error({ err: error }, "request failed");
-  else logger.warn({ status: code, reason: message, fields: body && Object.keys(body) }, "request rejected");
+  else logger.info({ status: code, reason: message, fields: body && Object.keys(body) }, "request rejected");
 
   response.status(code).json({ message, body });
 });
