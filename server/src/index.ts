@@ -9,12 +9,15 @@ import "./scripts/refresh_catalog";
 import { env } from './config/env';
 import { HttpError } from './errors/HttpError';
 import routes from './routes';
+import { logger } from './infra/logging/logger';
+import { requestLogger } from './infra/logging/http';
 import { httpMetrics } from './infra/metrics/http';
 import { startMetricsServer } from './infra/metrics/server';
 import { semanticSearchService } from './container';
 
 const app = express();
 app.use(cors());
+app.use(requestLogger);
 app.use(httpMetrics);
 app.use(express.json());
 
@@ -49,7 +52,9 @@ app.use("/", (error: Error, request: Request, response: Response, next: Function
     message = error.message;
   }
 
-  console.log(error);
+  if (code >= 500) logger.error({ err: error }, "request failed");
+  else logger.warn({ status: code, reason: message, fields: body && Object.keys(body) }, "request rejected");
+
   response.status(code).json({ message, body });
 });
 
@@ -65,8 +70,8 @@ if (serveHttps) {
 
   https
     .createServer(options, app)
-    .listen(PORT, () => console.log(`server is running on port ${PORT}`));
-} else app.listen(PORT, () => console.log(`server is running on port ${PORT}`));
+    .listen(PORT, () => logger.info(`server is running on port ${PORT}`));
+} else app.listen(PORT, () => logger.info(`server is running on port ${PORT}`));
 
 if (env.METRICS_PORT) startMetricsServer(env.METRICS_PORT);
 

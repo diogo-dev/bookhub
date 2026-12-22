@@ -24,7 +24,7 @@ export function httpMetrics(request: Request, response: Response, next: NextFunc
     stopTimer({
       method: request.method,
       route: routePattern(request, response),
-      status: response.writableFinished ? response.statusCode : CLIENT_CLOSED_REQUEST,
+      status: finalStatus(response),
     });
   });
 
@@ -37,7 +37,11 @@ export function rememberRoutePrefix(request: Request, response: Response, next: 
   next();
 }
 
-function routePattern(request: Request, response: Response): string {
+export function finalStatus(response: Response): number {
+  return response.writableFinished ? response.statusCode : CLIENT_CLOSED_REQUEST;
+}
+
+export function routePattern(request: Request, response: Response): string {
   const prefix: string | undefined = response.locals.routePrefix;
 
   if (!request.route) return prefix ? `${prefix}/*` : "unmatched";

@@ -20,6 +20,7 @@ import { GenreRecord } from "./GenreRepositoryPostgresImpl";
 import { LanguageRecord } from "@/repositories/impl/postgres/LanguageRepositoryPostgresImpl";
 import { BookItemRecord } from "@/repositories/impl/postgres/ItemRepositoryPostgresImpl";
 import { Client } from "pg";
+import { logger } from "@/infra/logging/logger";
 import { caughtDatabaseErrors } from "@/infra/metrics/hiddenFailures";
 import { templateOfList } from "@/infra/pg/templates";
 
@@ -276,7 +277,7 @@ export class BookRepositoryPostgresImpl implements BookRepository {
         }
       } catch (error: any) {
         caughtDatabaseErrors.inc({ operation: "full_text_search" });
-        console.warn("Full-text search failed, trying alternatives:", error.message);
+        logger.warn({ err: error }, "full-text search failed, trying alternatives");
       }
 
       try {
@@ -294,7 +295,7 @@ export class BookRepositoryPostgresImpl implements BookRepository {
         }
       } catch (error: any) {
         caughtDatabaseErrors.inc({ operation: "fuzzy_search" });
-        console.warn("Fuzzy search failed, trying simple search:", error.message);
+        logger.warn({ err: error }, "fuzzy search failed, trying simple search");
       }
 
       const simpleSearchQuery = this.buildBookQuery(
@@ -322,7 +323,7 @@ export class BookRepositoryPostgresImpl implements BookRepository {
       return substringSearch.rows.map((row) => this.deserialize(row));
     } catch (error: any) {
       caughtDatabaseErrors.inc({ operation: "find_by_text" });
-      console.error("Error in findByText:", error);
+      logger.error({ err: error }, "findByText failed");
       return [];
     }
   }

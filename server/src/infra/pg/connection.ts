@@ -1,6 +1,7 @@
 import "dotenv/config";
 
 import { Client } from "pg";
+import { logger } from "../logging/logger";
 
 const client = new Client({
   connectionString: process.env.DATABASE_URL,
@@ -10,7 +11,7 @@ const client = new Client({
 });
 
 client.connect()
-  .then(() => console.log('Connected to database.\n'))
-  .catch(error => console.error('Connection failed.\n', error));
+  .then(() => logger.info("connected to database"))
+  .catch(error => logger.error({ err: error }, "database connection failed"));
 
 export { client };

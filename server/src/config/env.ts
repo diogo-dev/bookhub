@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { logger } from "../infra/logging/logger";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -19,7 +20,7 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error("Invalid environment variables:", parsed.error.issues);
+  logger.fatal({ issues: parsed.error.issues }, "invalid environment variables");
   throw new Error("Invalid environment variables");
 }
 

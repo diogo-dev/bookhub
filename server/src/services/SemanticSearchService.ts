@@ -1,6 +1,7 @@
 import { Embeddings } from "@langchain/core/embeddings";
 import { Book } from "@/domain/Book";
 import { assertValidVector } from "@/infra/llm/embeddings";
+import { logger } from "@/infra/logging/logger";
 import { queryEmbeddingDuration } from "@/infra/metrics/embeddings";
 import { searchFallbacks } from "@/infra/metrics/hiddenFailures";
 import { BookEmbeddingRepository } from "@/repositories/BookEmbeddingRepository";
@@ -42,9 +43,9 @@ export class SemanticSearchService {
     try {
       await this.warmUpEmbeddings.embedQuery("warmup");
       this.unavailableUntil = 0;
-      console.log(`Modelo de embedding ${this.model} carregado.`);
+      logger.info({ model: this.model }, "embedding model loaded");
     } catch (error) {
-      console.warn(`Ollama indisponível, a busca semântica usará só texto: ${errorMessage(error)}`);
+      logger.warn({ err: error }, "ollama unavailable, semantic search will use text only");
     }
   }
 
@@ -66,10 +67,8 @@ export class SemanticSearchService {
       this.unavailableUntil = Date.now() + RETRY_AFTER_MS;
       stopTimer({ outcome: "error" });
       searchFallbacks.inc({ reason: "error" });
-      console.warn(`Falha ao gerar embedding, usando busca textual: ${errorMessage(error)}`);
+      logger.warn({ err: error }, "query embedding failed, using text search");
       return null;
     }
   }
 }
-
-const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));

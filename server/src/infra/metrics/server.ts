@@ -1,5 +1,6 @@
 import http from "http";
 import { collectDefaultMetrics, register } from "@prometheus-io/client";
+import { logger } from "@/infra/logging/logger";
 
 export function startMetricsServer(port: number) {
   collectDefaultMetrics();
@@ -15,9 +16,9 @@ export function startMetricsServer(port: number) {
         const metrics = await register.metrics();
         response.writeHead(200, { "Content-Type": register.contentType }).end(metrics);
       } catch (error) {
-        console.error("Failed to collect metrics:", error);
+        logger.error({ err: error }, "failed to collect metrics");
         response.writeHead(500).end();
       }
     })
-    .listen(port, () => console.log(`metrics available on port ${port}`));
+    .listen(port, () => logger.info(`metrics available on port ${port}`));
 }
