@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "async_hooks";
 import pino from "pino";
+import { redactLine, secretPaths, serializeError } from "./redact";
 
 export const requestContext = new AsyncLocalStorage<{ requestId: string }>();
 
@@ -9,5 +10,8 @@ export const logger = pino({
   base: undefined,
   timestamp: pino.stdTimeFunctions.isoTime,
   formatters: { level: label => ({ level: label }) },
+  redact: { paths: secretPaths, censor: "[redacted]" },
+  serializers: { err: serializeError },
+  hooks: { streamWrite: redactLine },
   mixin: () => requestContext.getStore() ?? {},
 });
