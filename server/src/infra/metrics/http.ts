@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { Gauge, Histogram } from "@prometheus-io/client";
+import { Counter, Gauge, Histogram } from "@prometheus-io/client";
 
 const requestDuration = new Histogram({
   name: "http_request_duration_seconds",
@@ -13,6 +13,14 @@ const requestsInFlight = new Gauge({
   help: "HTTP requests being processed",
 });
 
+const responses = new Counter({
+  name: "http_responses_total",
+  help: "HTTP responses by outcome, excluding the healthcheck. Starts at zero, so rate() sees the first error",
+  labelNames: ["outcome"],
+});
+
+for (const outcome of ["success", "client_error", "client_closed", "server_error"]) responses.inc({ outcome }, 0);
+
 const CLIENT_CLOSED_REQUEST = 499;
 
 export function httpMetrics(request: Request, response: Response, next: NextFunction) {
@@ -20,12 +28,12 @@ export function httpMetrics(request: Request, response: Response, next: NextFunc
   requestsInFlight.inc();
 
   response.once("close", () => {
+    const route = routePattern(request, response);
+    const status = finalStatus(response);
+
     requestsInFlight.dec();
-    stopTimer({
-      method: request.method,
-      route: routePattern(request, response),
-      status: finalStatus(response),
-    });
+    stopTimer({ method: request.method, route, status });
+    if (route !== "/") responses.inc({ outcome: outcomeOf(status) });
   });
 
   next();
@@ -35,6 +43,12 @@ export function httpMetrics(request: Request, response: Response, next: NextFunc
 export function rememberRoutePrefix(request: Request, response: Response, next: NextFunction) {
   response.locals.routePrefix = request.baseUrl;
   next();
+}
+
+function outcomeOf(status: number) {
+  if (status >= 500) return "server_error";
+  if (status === CLIENT_CLOSED_REQUEST) return "client_closed";
+  return status >= 400 ? "client_error" : "success";
 }
 
 export function finalStatus(response: Response): number {
