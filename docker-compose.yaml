@@ -117,3 +117,7 @@ volumes:
   ollama_data:
   caddy_data:
   caddy_config:
+
+networks:
+  default:
+    name: bookhub_net
