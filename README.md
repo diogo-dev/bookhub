@@ -161,6 +161,16 @@ Runs the client, API, Postgres, Ollama and Caddy. Requires Docker with Compose v
 
 In production, set `SITE_ADDRESS` and `API_SITE_ADDRESS` to bare domains (for example `bookhub.com.br` and `api.bookhub.com.br`) and `PUBLIC_API_URL` to `https://api.bookhub.com.br`. Caddy then issues certificates and redirects HTTP to HTTPS, as long as both domains point to the server and ports 80 and 443 are open.
 
+### Monitoring
+
+Prometheus, Grafana, Loki and Alloy run as a separate stack. Start the app first, because it creates the shared `bookhub_net` network.
+
+1. Copy `monitoring/.env.example` to `monitoring/.env` and set `GRAFANA_ADMIN_PASSWORD`
+2. Run `docker compose -f monitoring/docker-compose.yaml up -d`
+3. Open `http://localhost:3001` (user `admin`) and go to Dashboards → BookHub → BookHub API
+
+To follow a single request, paste its `X-Request-Id` response header into the "search logs" field.
+
 ## Project structure
 
 The `server/` folder contains the following content:
