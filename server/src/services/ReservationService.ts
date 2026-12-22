@@ -4,6 +4,7 @@ import { ReservationBookDTO } from "@/dto/ReservationBookDTO";
 import { ReservationRepository } from "@/repositories/ReservationRepository";
 import { ItemRepository } from "@/repositories/ItemRepository";
 import { HttpError } from "@/errors/HttpError";
+import { reservationsCreated } from "@/infra/metrics/business";
 
 export class ReservationService {
   constructor(
@@ -34,6 +35,7 @@ export class ReservationService {
       await this.reservationRepository.save(reservation);
       await this.itemRepository.updateStatus(itemID, "reservado");
       await this.client.query("COMMIT;");
+      reservationsCreated.inc();
       return reservation;
     } catch (error) {
       await this.client.query("ROLLBACK;");

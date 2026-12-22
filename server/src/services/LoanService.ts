@@ -7,6 +7,7 @@ import { HttpError } from "@/errors/HttpError";
 import { Loan } from "@/domain/Loan";
 import { LoanBookDTO } from "@/dto/LoanBookDTO";
 import { BookItem } from "@/domain/BookItem";
+import { loansCreated, loansReturned } from "@/infra/metrics/business";
 
 export class LoanService { 
     constructor(
@@ -55,6 +56,7 @@ export class LoanService {
             await this.loanRepository.save(loan);
             await this.itemRepository.updateStatus(itemID, "emprestado");
             await this.client.query("COMMIT;");
+            loansCreated.inc();
             return loan;
         } catch (error) { 
             await this.client.query("ROLLBACK;");
@@ -74,6 +76,7 @@ export class LoanService {
             await this.loanRepository.updateStatus(loanID, "devolvido", loan.returnedAt!);
             const item = await this.itemRepository.updateStatus(loan.itemID, "disponivel");
             await this.client.query("COMMIT;");
+            loansReturned.inc();
             return {loan, item};
         } catch (error) { 
             await this.client.query("ROLLBACK;");
