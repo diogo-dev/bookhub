@@ -24,9 +24,34 @@ services:
       - grafana_data:/var/lib/grafana
     networks: [bookhub_net]
 
+  loki:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki_data:/loki
+    networks: [bookhub_net]
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    restart: unless-stopped
+    command: ["run", "--disable-reporting", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    environment:
+      APP_PROJECT: ${APP_PROJECT:-bookhub}
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy_data:/var/lib/alloy/data
+    networks: [bookhub_net]
+    depends_on:
+      - loki
+
 volumes:
   prometheus_data:
   grafana_data:
+  loki_data:
+  alloy_data:
 
 networks:
   bookhub_net:
