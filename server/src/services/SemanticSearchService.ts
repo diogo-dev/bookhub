@@ -1,6 +1,7 @@
 import { Embeddings } from "@langchain/core/embeddings";
 import { Book } from "@/domain/Book";
 import { assertValidVector } from "@/infra/llm/embeddings";
+import { searchFallbacks } from "@/infra/metrics/hiddenFailures";
 import { BookEmbeddingRepository } from "@/repositories/BookEmbeddingRepository";
 import { BookRepository } from "@/repositories/BookRepository";
 
@@ -48,7 +49,10 @@ export class SemanticSearchService {
 
   /** Devolve null quando não é possível gerar o embedding. */
   private async embedQuery(query: string): Promise<number[] | null> {
-    if (Date.now() < this.unavailableUntil) return null;
+    if (Date.now() < this.unavailableUntil) {
+      searchFallbacks.inc({ reason: "cooldown" });
+      return null;
+    }
 
     try {
       const vector = await this.queryEmbeddings.embedQuery(query);
@@ -56,6 +60,7 @@ export class SemanticSearchService {
       return vector;
     } catch (error) {
       this.unavailableUntil = Date.now() + RETRY_AFTER_MS;
+      searchFallbacks.inc({ reason: "error" });
       console.warn(`Falha ao gerar embedding, usando busca textual: ${errorMessage(error)}`);
       return null;
     }
