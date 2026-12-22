@@ -13,5 +13,5 @@ export const logger = pino({
   redact: { paths: secretPaths, censor: "[redacted]" },
   serializers: { err: serializeError },
   hooks: { streamWrite: redactLine },
-  mixin: () => requestContext.getStore() ?? {},
+  mixin: () => ({ ...requestContext.getStore() }),
 });
